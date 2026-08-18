@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block heading %}About this system{% endblock %}
+{% block subheading %}How SmartPlacement was built{% endblock %}
+
+{% block content %}
+<div class="panel-grid" style="grid-template-columns:1fr 1fr;">
+  <div class="panel">
+    <h3>Model</h3>
+    <div class="sub">Trained on the uploaded 50,000-row dataset</div>
+    <p style="font-size:13px; color:var(--text-mid); line-height:1.75;">
+      Placement status is predicted with a <b>logistic regression</b> classifier over 8 standardized
+      features: CGPA, internships, projects, aptitude score, soft-skills rating, backlog history,
+      extracurricular engagement, and communication skills. Estimated salary for placed students uses
+      a <b>linear regression</b> model over the same feature set. Both models were trained in Python
+      with scikit-learn (<code>model/train_model.py</code>), pickled, and loaded once at Flask startup —
+      every prediction on the Predict page is a real inference call to this app's backend.
+    </p>
+    <div class="badge-row">
+      <span class="mini-badge">Test accuracy: {{ "%.1f"|format(model.clf_accuracy*100) }}%</span>
+      <span class="mini-badge">Salary MAE: ₹{{ "%.2f"|format(model.salary_mae) }} LPA</span>
+      <span class="mini-badge">50,000 training rows</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Technology</h3>
+    <p style="font-size:13px; color:var(--text-mid); line-height:1.9;">
+      ✓ Flask backend serving Jinja2 templates<br>
+      ✓ scikit-learn logistic + linear regression, loaded from a pickled model<br>
+      ✓ Chart.js for dashboard and analytics visualizations<br>
+      ✓ Server-side search, filter, and pagination on the Students page<br>
+      ✓ JSON API endpoint (<code>/api/predict</code>) for live predictions
+    </p>
+  </div>
+</div>
+{% endblock %}

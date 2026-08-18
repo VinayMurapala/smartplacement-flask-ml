@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Predict{% endblock %}
+{% block heading %}Predict Placement{% endblock %}
+{% block subheading %}Enter student details below{% endblock %}
+
+{% block content %}
+<div class="panel-grid" style="grid-template-columns:1fr 1fr; align-items:start;">
+  <div class="form-card">
+    <form id="predict-form">
+      <div class="form-grid">
+        <div class="field">
+          <label>CGPA (out of 10)</label>
+          <input type="number" id="cgpa" min="0" max="10" step="0.01" value="{{ form_values.cgpa }}">
+        </div>
+        <div class="field">
+          <label>Soft Skills Rating (out of 10)</label>
+          <input type="number" id="soft_skills" min="0" max="10" step="0.1" value="{{ form_values.soft_skills }}">
+        </div>
+        <div class="field">
+          <label>Internships</label>
+          <input type="number" id="internships" min="0" max="6" value="{{ form_values.internships }}">
+        </div>
+        <div class="field">
+          <label>Backlogs</label>
+          <input type="number" id="backlogs" min="0" max="10" value="{{ form_values.backlogs }}">
+        </div>
+        <div class="field">
+          <label>Projects</label>
+          <input type="number" id="projects" min="0" max="10" value="{{ form_values.projects }}">
+        </div>
+        <div class="field">
+          <label>Extra Curricular Activities (out of 10)</label>
+          <input type="number" id="extra_curricular" min="0" max="10" value="{{ form_values.extra_curricular }}">
+        </div>
+        <div class="field">
+          <label>Aptitude Test Score (out of 100)</label>
+          <input type="number" id="aptitude" min="0" max="100" value="{{ form_values.aptitude }}">
+        </div>
+        <div class="field">
+          <label>Communication Skills (out of 10)</label>
+          <input type="number" id="communication" min="0" max="10" step="0.1" value="{{ form_values.communication }}">
+        </div>
+      </div>
+      <button type="submit" class="predict-btn" id="predict-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+        Predict Now
+      </button>
+    </form>
+  </div>
+
+  <div>
+    <div class="panel" id="result-empty">
+      <h3>Prediction Result</h3>
+      <div class="sub">View the prediction result for the entered details</div>
+      <div class="empty-hint">No prediction yet — fill the form and click Predict Now</div>
+    </div>
+
+    <div id="result-wrap" style="display:none;">
+      <div class="result-hero" id="result-hero">
+        <div class="result-status">
+          <div class="result-badge" id="result-badge"></div>
+          <div>
+            <div class="rlabel">Placement Status</div>
+            <div class="rval" id="result-status-text">—</div>
+          </div>
+        </div>
+        <div class="result-salary">
+          <div class="rlabel">Estimated Salary</div>
+          <div class="rval" id="result-salary-text">—</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Prediction Probabilities</h3>
+        <div class="sub">Model confidence for each outcome</div>
+        <div class="prob-row">
+          <div class="prob-label"><span>Placed</span><span id="prob-placed-text">—</span></div>
+          <div class="prob-bar-bg"><div class="prob-bar-fill" id="prob-placed-bar" style="background:#22c55e; width:0%;"></div></div>
+        </div>
+        <div class="prob-row">
+          <div class="prob-label"><span>Not Placed</span><span id="prob-notplaced-text">—</span></div>
+          <div class="prob-bar-bg"><div class="prob-bar-fill" id="prob-notplaced-bar" style="background:#ef4444; width:0%;"></div></div>
+        </div>
+        <div class="factor-list" id="factor-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('predict-form');
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const payload = {
+    cgpa: document.getElementById('cgpa').value,
+    soft_skills: document.getElementById('soft_skills').value,
+    internships: document.getElementById('internships').value,
+    backlogs: document.getElementById('backlogs').value,
+    projects: document.getElementById('projects').value,
+    extra_curricular: document.getElementById('extra_curricular').value,
+    aptitude: document.getElementById('aptitude').value,
+    communication: document.getElementById('communication').value,
+  };
+
+  const res = await fetch("{{ url_for('api_predict') }}", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok){ return; }
+  const data = await res.json();
+
+  document.getElementById('result-empty').style.display = 'none';
+  document.getElementById('result-wrap').style.display = 'block';
+
+  const hero = document.getElementById('result-hero');
+  hero.className = 'result-hero ' + (data.placed ? 'placed' : 'notplaced');
+  const badge = document.getElementById('result-badge');
+  badge.className = 'result-badge ' + (data.placed ? 'placed' : 'notplaced');
+  badge.innerHTML = data.placed
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6" stroke-linecap="round"/></svg>';
+
+  document.getElementById('result-status-text').textContent = data.placed ? 'PLACED' : 'NOT PLACED';
+  document.getElementById('result-salary-text').textContent = data.placed ? '₹' + data.salary.toFixed(2) + ' LPA' : '—';
+
+  document.getElementById('prob-placed-text').textContent = data.prob_placed + '%';
+  document.getElementById('prob-notplaced-text').textContent = data.prob_not_placed + '%';
+  document.getElementById('prob-placed-bar').style.width = data.prob_placed + '%';
+  document.getElementById('prob-notplaced-bar').style.width = data.prob_not_placed + '%';
+
+  const list = document.getElementById('factor-list');
+  list.innerHTML = data.top_factors.map(f=>{
+    const pos = f.value >= 0;
+    return `<div class="factor-row"><span class="fname">${f.name}</span><span class="factor-tag ${pos?'pos':'neg'}">${pos?'+':''}${f.value.toFixed(2)} ${pos?'toward placement':'against placement'}</span></div>`;
+  }).join('');
+});
+</script>
+{% endblock %}

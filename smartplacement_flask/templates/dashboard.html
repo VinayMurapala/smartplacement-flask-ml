@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Welcome to SmartPlacement{% endblock %}
+{% block subheading %}Student Placement Prediction System{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" stroke-linecap="round"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="stat-val">{{ "{:,}".format(stats.total) }}</div>
+      <div class="stat-label">Total Students</div>
+      <div class="stat-sub">Dataset Size</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="stat-val">{{ "{:,}".format(stats.placed) }}</div>
+      <div class="stat-label">Placed Students</div>
+      <div class="stat-sub">{{ stats.placement_rate }}%</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon red">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="stat-val">{{ "{:,}".format(stats.not_placed) }}</div>
+      <div class="stat-label">Not Placed Students</div>
+      <div class="stat-sub">{{ stats.not_placed_rate }}%</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon purple">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="stat-val">₹{{ stats.avg_salary_placed }} LPA</div>
+      <div class="stat-label">Avg. Salary (Placed)</div>
+      <div class="stat-sub">Estimated</div>
+    </div>
+  </div>
+</div>
+
+<div class="panel-grid">
+  <div class="panel">
+    <h3>Placement Status Distribution</h3>
+    <div class="sub">Share of students placed vs not placed</div>
+    <div class="chart-wrap"><canvas id="chart-pie"></canvas></div>
+  </div>
+  <div class="panel">
+    <h3>Salary Distribution (Placed Students)</h3>
+    <div class="sub">Estimated salary package in LPA</div>
+    <div class="chart-wrap"><canvas id="chart-salary"></canvas></div>
+  </div>
+</div>
+
+<div class="info-strip">
+  ⓘ&nbsp; This system uses a logistic regression model trained on 50,000 student records to predict whether a student will be Placed or Not Placed, and a linear regression model to estimate the Expected Salary (LPA) based on academic and skill parameters.
+</div>
+
+<script>
+Chart.defaults.color = '#666c8a';
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+new Chart(document.getElementById('chart-pie'), {
+  type:'doughnut',
+  data:{
+    labels:['Placed ({{ stats.placement_rate }}%)','Not Placed ({{ stats.not_placed_rate }}%)'],
+    datasets:[{ data:[{{ stats.placed }}, {{ stats.not_placed }}], backgroundColor:['#22c55e','#ef4444'], borderColor:'#fff', borderWidth:3 }]
+  },
+  options:{ maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{ position:'bottom', labels:{boxWidth:10, padding:16, font:{size:11.5}} } } }
+});
+
+new Chart(document.getElementById('chart-salary'), {
+  type:'bar',
+  data:{
+    labels: {{ salary_labels|tojson }},
+    datasets:[{ label:'Students', data: {{ salary_counts|tojson }}, backgroundColor:'#6c5ce7', borderRadius:6, maxBarThickness:38 }]
+  },
+  options:{
+    maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{ x:{ grid:{ display:false } }, y:{ grid:{ color:'#f0f1f8' } } }
+  }
+});
+</script>
+{% endblock %}

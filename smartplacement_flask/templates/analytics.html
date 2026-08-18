@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block heading %}Analytics Dashboard{% endblock %}
+{% block subheading %}Insights from the dataset{% endblock %}
+
+{% block content %}
+<div class="stat-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:18px;">
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="stat-val">{{ a.avg_cgpa_placed }}</div>
+      <div class="stat-label">Avg. CGPA (Placed)</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="stat-val">{{ a.placement_rate }}%</div>
+      <div class="stat-label">Placement Rate</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="stat-val">{{ a.avg_aptitude }}</div>
+      <div class="stat-label">Avg. Aptitude Score</div>
+    </div>
+  </div>
+</div>
+
+<div class="analytics-grid">
+  <div class="panel">
+    <h3>Placement Rate by CGPA Range</h3>
+    <div class="sub">% of students placed within each CGPA band</div>
+    <div class="chart-wrap"><canvas id="chart-cgpa"></canvas></div>
+  </div>
+  <div class="panel">
+    <h3>Placement by Branch</h3>
+    <div class="sub">Share of dataset by stream</div>
+    <div class="chart-wrap"><canvas id="chart-branch"></canvas></div>
+  </div>
+  <div class="panel full-span">
+    <h3>Placement Rate by College Tier</h3>
+    <div class="sub">Tier 1 colleges place at a markedly higher rate</div>
+    <div class="chart-wrap tall"><canvas id="chart-tier"></canvas></div>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color = '#666c8a';
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+new Chart(document.getElementById('chart-cgpa'), {
+  type:'bar',
+  data:{
+    labels: {{ a.cgpa_bin_labels|tojson }},
+    datasets:[{ label:'Placement %', data: {{ a.cgpa_bin_rates|tojson }}, backgroundColor:'#6c5ce7', borderRadius:6, maxBarThickness:40 }]
+  },
+  options:{ maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{max:100, grid:{color:'#f0f1f8'}} } }
+});
+
+new Chart(document.getElementById('chart-branch'), {
+  type:'pie',
+  data:{
+    labels: {{ a.stream_labels|tojson }},
+    datasets:[{ data: {{ a.stream_pct|tojson }}, backgroundColor:['#4a6cf7','#6c5ce7','#22c55e','#f5a623','#ef4444','#14b8a6'], borderColor:'#fff', borderWidth:2 }]
+  },
+  options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:10, font:{size:10.5}} } } }
+});
+
+new Chart(document.getElementById('chart-tier'), {
+  type:'bar',
+  data:{
+    labels: {{ a.tier_labels|tojson }},
+    datasets:[{ label:'Placement %', data: {{ a.tier_rates|tojson }}, backgroundColor:'#22c55e', borderRadius:6, maxBarThickness:60 }]
+  },
+  options:{ maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}}, scales:{ x:{max:100, grid:{color:'#f0f1f8'}}, y:{grid:{display:false}} } }
+});
+</script>
+{% endblock %}

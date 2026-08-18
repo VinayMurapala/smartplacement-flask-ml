@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block heading %}Help{% endblock %}
+{% block subheading %}Using SmartPlacement{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h3>Quick guide</h3>
+  <div class="sub">How each page works</div>
+  <p style="font-size:13px; color:var(--text-mid); line-height:1.9;">
+    <b>Dashboard</b> — overview of the dataset: totals, placement split, and salary distribution.<br>
+    <b>Predict</b> — enter a student's details and click <i>Predict Now</i> for a live placement
+    prediction and estimated salary.<br>
+    <b>Students</b> — search and filter a sample of student records by ID, city, stream, gender,
+    status, or college tier.<br>
+    <b>Analytics</b> — dataset-wide trends: placement rate by CGPA range, branch, and college tier.<br>
+    <b>About</b> — details on how the underlying model was trained and evaluated.
+  </p>
+</div>
+{% endblock %}

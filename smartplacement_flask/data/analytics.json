@@ -1,0 +1,83 @@
+{
+  "total": 50000,
+  "placed": 32856,
+  "not_placed": 17144,
+  "placement_rate": 65.71,
+  "avg_salary_placed": 14.47,
+  "avg_cgpa_placed": 8.0,
+  "avg_aptitude": 68.94,
+  "cgpa_bin_labels": [
+    "4-5",
+    "5-6",
+    "6-7",
+    "7-8",
+    "8-9",
+    "9-10"
+  ],
+  "cgpa_bin_rates": [
+    14.1,
+    16.6,
+    52.3,
+    85.4,
+    98.4,
+    96.4
+  ],
+  "stream_labels": [
+    "CS",
+    "ECE",
+    "Mechanical",
+    "IT",
+    "Civil",
+    "EE"
+  ],
+  "stream_pct": [
+    27.9,
+    22.3,
+    17.1,
+    12.7,
+    11.0,
+    9.0
+  ],
+  "stream_placement_labels": [
+    "CS",
+    "Civil",
+    "ECE",
+    "EE",
+    "IT",
+    "Mechanical"
+  ],
+  "stream_placement_rates": [
+    67.2,
+    65.2,
+    65.3,
+    65.6,
+    64.9,
+    64.9
+  ],
+  "tier_labels": [
+    "Tier1",
+    "Tier2",
+    "Tier3"
+  ],
+  "tier_rates": [
+    90.8,
+    69.8,
+    30.2
+  ],
+  "salary_dist_labels": [
+    "0-4",
+    "4-8",
+    "8-12",
+    "12-16",
+    "16-20",
+    "20+"
+  ],
+  "salary_dist_counts": [
+    1205,
+    2256,
+    11894,
+    969,
+    9932,
+    6600
+  ]
+}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block heading %}Students{% endblock %}
+{% block subheading %}Browse and search student records{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <form class="table-toolbar" method="get">
+    <input type="text" name="q" placeholder="Search by ID, city, stream, gender..." value="{{ query }}">
+    <select name="status">
+      <option value="all" {{ 'selected' if status=='all' }}>All statuses</option>
+      <option value="1" {{ 'selected' if status=='1' }}>Placed</option>
+      <option value="0" {{ 'selected' if status=='0' }}>Not placed</option>
+    </select>
+    <select name="tier">
+      <option value="all" {{ 'selected' if tier=='all' }}>All tiers</option>
+      <option value="Tier1" {{ 'selected' if tier=='Tier1' }}>Tier 1</option>
+      <option value="Tier2" {{ 'selected' if tier=='Tier2' }}>Tier 2</option>
+      <option value="Tier3" {{ 'selected' if tier=='Tier3' }}>Tier 3</option>
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Gender</th><th>City</th><th>Tier</th><th>Stream</th>
+          <th>CGPA</th><th>Internships</th><th>Projects</th><th>Aptitude</th>
+          <th>Status</th><th>Salary (LPA)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in rows %}
+        <tr>
+          <td>#{{ s.StudentID }}</td>
+          <td>{{ s.Gender }}</td>
+          <td>{{ s.City }}</td>
+          <td>{{ s.CollegeTier.replace('Tier','Tier ') }}</td>
+          <td>{{ s.Stream }}</td>
+          <td>{{ "%.2f"|format(s.CGPA) }}</td>
+          <td>{{ s.Internships }}</td>
+          <td>{{ s.Projects }}</td>
+          <td>{{ "%.1f"|format(s.AptitudeTestScore) }}</td>
+          <td>
+            {% if s.PlacementStatus %}
+              <span class="pill placed">Placed</span>
+            {% else %}
+              <span class="pill notplaced">Not Placed</span>
+            {% endif %}
+          </td>
+          <td>{{ "₹%.2f"|format(s.Salary) if s.PlacementStatus else "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="11" style="text-align:center; padding:30px; color:var(--text-lo);">No students match this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-foot">
+    <span>{{ total_rows }} matching records</span>
+    <div class="pagination">
+      {% for p in range(1, total_pages+1) %}
+        <a class="{{ 'active' if p==page }}" href="?q={{ query }}&status={{ status }}&tier={{ tier }}&page={{ p }}">{{ p }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
